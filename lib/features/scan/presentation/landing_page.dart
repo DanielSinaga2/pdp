@@ -70,71 +70,34 @@ class _RiceFieldHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typography = Theme.of(context).textTheme;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: ColoredBox(
-        color: const Color(0xFF1B2E23),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/branding/padisehat_rice_field.webp',
-                fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
-                excludeFromSemantics: true,
-              ),
-            ),
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xF014261E),
-                      Color(0xBB14261E),
-                      Color(0x3314261E),
-                    ],
-                    stops: [0, 0.60, 1],
-                  ),
-                ),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 190),
-              child: Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Kenali kondisi\ndaun padi',
-                      style: typography.headlineMedium?.copyWith(
-                        color: const Color(0xFFF0F2E8),
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 225),
-                      child: Text(
-                        'Analisis foto langsung di perangkat, tanpa internet.',
-                        style: typography.bodyMedium?.copyWith(
-                          color: const Color(0xFFDFE8D9),
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Kenali kondisi daun padi',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          'Analisis foto langsung di perangkat, tanpa internet.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            'assets/branding/padisehat_rice_field.webp',
+            height: 144,
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -157,7 +120,7 @@ class _TechnologyOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const GlassSurface(
+        const PadiPanel(
           padding: EdgeInsets.all(18),
           child: _CapabilityRow(
             icon: Icons.science_outlined,
@@ -170,7 +133,7 @@ class _TechnologyOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        GlassSurface(
+        PadiPanel(
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +176,7 @@ class _TechnologyOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const GlassSurface(
+        const PadiPanel(
           padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           child: Column(
             children: [

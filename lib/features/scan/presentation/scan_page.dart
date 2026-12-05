@@ -81,8 +81,8 @@ class ScanPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    GlassSurface(
-                      radius: 24,
+                    PadiPanel(
+                      radius: 12,
                       padding: const EdgeInsets.all(5),
                       child: ScanViewfinder(
                         photo: photo,

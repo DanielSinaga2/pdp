@@ -19,8 +19,8 @@ class AppNavigation extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-            child: GlassSurface(
-              radius: 24,
+            child: PadiPanel(
+              radius: 12,
               padding: const EdgeInsets.all(4),
               child: Material(
                 type: MaterialType.transparency,

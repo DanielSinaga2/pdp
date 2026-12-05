@@ -52,7 +52,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       const SizedBox(height: 16),
                     ],
-                    GlassSurface(
+                    PadiPanel(
                       padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -39,8 +39,6 @@ class PadiSehatApp extends StatelessWidget {
             title: 'PadiSehat',
             theme: padiTheme(Brightness.light),
             darkTheme: padiTheme(Brightness.dark),
-            builder: (context, child) =>
-                PadiBackdrop(child: child ?? const SizedBox.shrink()),
             themeMode: switch (theme) {
               AppThemePreference.system => ThemeMode.system,
               AppThemePreference.light => ThemeMode.light,

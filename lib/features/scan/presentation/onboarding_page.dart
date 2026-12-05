@@ -92,7 +92,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
-                  child: GlassSurface(
+                  child: PadiPanel(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 8,
@@ -169,101 +169,51 @@ class _IntroSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typography = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
 
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(26),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset(
-                    image,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    excludeFromSemantics: true,
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              image,
+              height: (constraints.maxHeight * .55)
+                  .clamp(100.0, 260.0)
+                  .toDouble(),
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Icon(icon, size: 20, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  eyebrow,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.primary,
                   ),
                 ),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0x0015291D),
-                          Color(0x1A15291D),
-                          Color(0x9915291D),
-                        ],
-                        stops: [0, .36, 1],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: (constraints.maxHeight * .40)
-                            .clamp(110.0, 260.0)
-                            .toDouble(),
-                      ),
-                      GlassSurface(
-                        radius: 20,
-                        tint: const Color(0xB31B3022),
-                        padding: const EdgeInsets.all(17),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 20,
-                                  color: const Color(0xFFD2E6C7),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    eyebrow,
-                                    style: typography.labelLarge?.copyWith(
-                                      color: const Color(0xFFD2E6C7),
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 9),
-                            Text(
-                              title,
-                              style: typography.headlineSmall?.copyWith(
-                                color: const Color(0xFFF4F8F0),
-                                fontWeight: FontWeight.w800,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 9),
-                            Text(
-                              description,
-                              style: typography.bodyMedium?.copyWith(
-                                color: const Color(0xFFE5EFE3),
-                                height: 1.45,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.45,
             ),
           ),
         ],

@@ -74,7 +74,7 @@ class ScanResultPage extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: 24),
-                    GlassSurface(
+                    PadiPanel(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
