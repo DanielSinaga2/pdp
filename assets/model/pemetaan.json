@@ -26,6 +26,23 @@
  "umur_mean": 64.01990509033203,
  "umur_std": 8.973665237426758,
  "img": 224,
+ "seg": {
+  "h_hijau": [
+   36,
+   90
+  ],
+  "s_min": 35,
+  "v_min": 35,
+  "h_lesi": [
+   5,
+   35
+  ],
+  "s_lesi": 50,
+  "jarak_dekat": 12,
+  "k_open": 3,
+  "k_close": 5,
+  "min_lesi": 15
+ },
  "cfg": {
   "SUMBER": "hf",
   "HF_REPO": "PawanKapakayala/paddy-disease-classification",
@@ -41,6 +58,8 @@
   "LR_HEAD": "0.001",
   "LR_FT": "1e-05",
   "UNFREEZE_LAYERS": "40",
+  "FITUR_MAX_TRAIN": "3000",
+  "ROBUST_N": "300",
   "SEED": "42",
   "CACHE_DIR": "/content/paddy_cache"
  }
