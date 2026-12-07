@@ -1,27 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-ThemeData padiTheme(Brightness brightness) {
-  final dark = brightness == Brightness.dark;
+ThemeData padiTheme(Brightness _) {
   final colors =
       ColorScheme.fromSeed(
         seedColor: const Color(0xFF4F8054),
-        brightness: brightness,
+        // Tampilan aplikasi sengaja menggunakan satu kanvas putih, termasuk
+        // saat preferensi perangkat berada pada mode gelap.
+        brightness: Brightness.light,
       ).copyWith(
-        surface: dark ? const Color(0xFF171917) : Colors.white,
-        surfaceContainerLow: dark ? const Color(0xFF1E211E) : Colors.white,
-        surfaceContainerHigh: dark
-            ? const Color(0xFF252825)
-            : const Color(0xFFF6F7F6),
-        surfaceContainerHighest: dark
-            ? const Color(0xFF2B2F2B)
-            : const Color(0xFFF0F2F0),
-        outlineVariant: dark
-            ? const Color(0xFF414641)
-            : const Color(0xFFDDE3DD),
-        onSurface: dark ? const Color(0xFFE4EEE4) : const Color(0xFF203A29),
-        onSurfaceVariant: dark
-            ? const Color(0xFFBACABD)
-            : const Color(0xFF4C6553),
+        surface: Colors.white,
+        surfaceContainerLow: Colors.white,
+        surfaceContainerHigh: Colors.white,
+        surfaceContainerHighest: Colors.white,
+        outlineVariant: const Color(0xFFE0E0E0),
+        onSurface: const Color(0xFF203A29),
+        onSurfaceVariant: const Color(0xFF4C6553),
       );
   final base = ThemeData(colorScheme: colors);
   final border = OutlineInputBorder(
