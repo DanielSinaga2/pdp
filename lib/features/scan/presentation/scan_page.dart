@@ -133,7 +133,7 @@ class ScanPage extends StatelessWidget {
                     FilledButton(
                       onPressed: photo == null || state.isBusy
                           ? null
-                          : () => bloc.add(const AnalyzePhoto()),
+                          : () => bloc.add(AnalyzePhoto(confidencePercent: confidencePercent)),
                       child: Text(
                         state.status == ScanStatus.analyzing
                             ? 'Menganalisis…'

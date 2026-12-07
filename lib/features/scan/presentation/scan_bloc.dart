@@ -1,8 +1,10 @@
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../history/domain/history_repository.dart';
+import '../../settings/domain/settings_repository.dart';
 import '../domain/photo_repository.dart';
 import '../domain/prediction_repository.dart';
 import '../domain/rice_photo_screening.dart';
@@ -29,7 +31,9 @@ final class CapturedPhoto extends ScanEvent {
 }
 
 final class AnalyzePhoto extends ScanEvent {
-  const AnalyzePhoto();
+  const AnalyzePhoto({this.confidencePercent = AppSettings.defaultConfidencePercent});
+
+  final int confidencePercent;
 }
 
 enum ScanStatus { idle, picking, recovering, ready, analyzing, success, failure }
@@ -128,6 +132,20 @@ class ScanBloc extends Bloc<ScanEvent, ScanState> {
     emit(ScanState(ScanStatus.analyzing, photo: photo));
     try {
       final prediction = await _scanPhoto(photo);
+      final threshold = math.max(
+        AppSettings.defaultConfidencePercent, event.confidencePercent,
+      ) / 100;
+      if (!prediction.confidence.isFinite ||
+          prediction.confidence < 0 ||
+          prediction.confidence > 1 ||
+          (!prediction.isSimulated && prediction.confidence < threshold)) {
+        emit(ScanState(
+          ScanStatus.failure,
+          photo: photo,
+          errorMessage: 'Hasil belum meyakinkan. Pilih foto daun padi yang jelas.',
+        ));
+        return;
+      }
       var historySaveFailed = false;
       try {
         await _history.save(

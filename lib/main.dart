@@ -14,16 +14,61 @@ import 'features/scan/presentation/scan_page.dart';
 import 'features/settings/domain/settings_repository.dart';
 import 'features/settings/presentation/settings_cubit.dart';
 import 'features/settings/presentation/settings_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
+import 'features/auth/presentation/cloud_login_page.dart';
 import 'injection.dart';
 import 'presentation/padi_style.dart';
 
-void main() {
-  configureDependencies();
-  runApp(const PadiSehatApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  if (url.isEmpty && key.isEmpty) {
+    configureDependencies();
+    runApp(const PadiSehatApp());
+    return;
+  }
+  if (url.isEmpty || key.isEmpty || !url.startsWith('https://') ||
+      key.startsWith('sb_secret_')) {
+    throw StateError('Gunakan URL HTTPS dan publishable key Supabase.');
+  }
+  await sb.Supabase.initialize(url: url, publishableKey: key);
+  final client = sb.Supabase.instance.client;
+  configureDependencies(cloudClient: client);
+  runApp(_CloudGate(client: client));
+}
+
+class _CloudGate extends StatelessWidget {
+  const _CloudGate({required this.client});
+  final sb.SupabaseClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<sb.AuthState>(
+      stream: client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        final session = client.auth.currentSession;
+        if (session == null) {
+          return MaterialApp(
+            title: 'PadiSehat',
+            theme: padiTheme(Brightness.light),
+            home: CloudLoginPage(client: client),
+          );
+        }
+        return PadiSehatApp(
+          key: ValueKey(session.user.id),
+          onSignOut: () => client.auth.signOut(),
+        );
+      },
+    );
+  }
 }
 
 class PadiSehatApp extends StatelessWidget {
-  const PadiSehatApp({super.key});
+  const PadiSehatApp({super.key, this.onSignOut});
+
+  final Future<void> Function()? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +118,7 @@ class PadiSehatApp extends StatelessWidget {
                   ),
                 ),
               ),
-              LandingPage.settingsRoute: (_) => const SettingsPage(),
+              LandingPage.settingsRoute: (_) => SettingsPage(onSignOut: onSignOut),
             },
           );
         },

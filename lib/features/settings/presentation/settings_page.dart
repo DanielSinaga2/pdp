@@ -7,7 +7,9 @@ import '../../scan/presentation/app_navigation.dart';
 import 'settings_cubit.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.onSignOut});
+
+  final Future<void> Function()? onSignOut;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -88,8 +90,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 : null,
                           ),
                           const Text(
-                            'Hasil di bawah ambang ini menampilkan saran '
-                            'untuk mengambil foto ulang.',
+                            'Prediksi nyata di bawah ambang efektif (minimal 75%) '
+                            'ditolak. Mode simulasi hanya untuk pengujian.',
                           ),
                         ],
                       ),
@@ -123,6 +125,23 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    if (widget.onSignOut != null) ...[
+                      const SizedBox(height: 24),
+                      OutlinedButton(
+                        onPressed: () async {
+                          try {
+                            await widget.onSignOut!();
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Gagal keluar. Coba lagi.')),
+                              );
+                            }
+                          }
+                        },
+                        child: const Text('Keluar dari akun cloud'),
+                      ),
+                    ],
                   ],
                 ),
               ),

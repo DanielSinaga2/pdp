@@ -8,6 +8,9 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'features/history/data/supabase_history_repository.dart';
 import 'features/history/data/drift_history_repository.dart';
 import 'features/history/data/history_database.dart';
 import 'features/history/domain/history_repository.dart';
@@ -33,7 +36,7 @@ final getIt = GetIt.instance;
 /// simulasi (mis. saat berkas model belum ada di assets/model/).
 const _useSimulatedModel = bool.fromEnvironment('SIMULATED_MODEL');
 
-void configureDependencies() {
+void configureDependencies({SupabaseClient? cloudClient}) {
   getIt.registerLazySingleton<SettingsRepository>(
     () => LocalSettingsRepository(SharedPreferencesAsync()),
   );
@@ -51,7 +54,9 @@ void configureDependencies() {
     dispose: (database) => database.close(),
   );
   getIt.registerLazySingleton<HistoryRepository>(
-    () => DriftHistoryRepository(getIt<HistoryDatabase>(), () async {
+    () => cloudClient != null
+        ? SupabaseHistoryRepository(cloudClient)
+        : DriftHistoryRepository(getIt<HistoryDatabase>(), () async {
       final support = await getApplicationSupportDirectory();
       return Directory(p.join(support.path, 'scan_history_photos'));
     }),
