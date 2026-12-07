@@ -16,7 +16,6 @@ import 'features/settings/presentation/settings_cubit.dart';
 import 'features/settings/presentation/settings_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
-import 'features/auth/presentation/cloud_login_page.dart';
 import 'injection.dart';
 import 'presentation/padi_style.dart';
 
@@ -36,39 +35,11 @@ Future<void> main() async {
   await sb.Supabase.initialize(url: url, publishableKey: key);
   final client = sb.Supabase.instance.client;
   configureDependencies(cloudClient: client);
-  runApp(_CloudGate(client: client));
-}
-
-class _CloudGate extends StatelessWidget {
-  const _CloudGate({required this.client});
-  final sb.SupabaseClient client;
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<sb.AuthState>(
-      stream: client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        final session = client.auth.currentSession;
-        if (session == null) {
-          return MaterialApp(
-            title: 'PadiSehat',
-            theme: padiTheme(Brightness.light),
-            home: CloudLoginPage(client: client),
-          );
-        }
-        return PadiSehatApp(
-          key: ValueKey(session.user.id),
-          onSignOut: () => client.auth.signOut(),
-        );
-      },
-    );
-  }
+  runApp(const PadiSehatApp());
 }
 
 class PadiSehatApp extends StatelessWidget {
-  const PadiSehatApp({super.key, this.onSignOut});
-
-  final Future<void> Function()? onSignOut;
+  const PadiSehatApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +89,7 @@ class PadiSehatApp extends StatelessWidget {
                   ),
                 ),
               ),
-              LandingPage.settingsRoute: (_) => SettingsPage(onSignOut: onSignOut),
+              LandingPage.settingsRoute: (_) => const SettingsPage(),
             },
           );
         },

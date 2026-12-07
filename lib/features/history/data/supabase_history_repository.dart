@@ -18,14 +18,35 @@ class SupabaseHistoryRepository implements HistoryRepository {
   static const _pageSize = 500;
   static const _maxBytes = 15 * 1024 * 1024;
 
+  Future<String>? _sessionCreation;
+
+  // Create an anonymous identity only when a valid result needs saving.
+  // Concurrent saves share the same sign-in request. Existing sessions
+  // are reused so prior cloud history remains accessible.
+  Future<String> _ensureOwner() async {
+    final existing = _client.auth.currentSession?.user.id;
+    if (existing != null) return existing;
+    final pending = _sessionCreation ??= _createAnonymousOwner();
+    try {
+      return await pending;
+    } finally {
+      if (identical(_sessionCreation, pending)) _sessionCreation = null;
+    }
+  }
+
+  Future<String> _createAnonymousOwner() async {
+    await _client.auth.signInAnonymously();
+    return _userId();
+  }
+
   String _userId() {
-    final id = _client.auth.currentUser?.id;
-    if (id == null) throw StateError('Masuk ke akun terlebih dahulu.');
+    final id = _client.auth.currentSession?.user.id;
+    if (id == null) throw StateError('Sesi penyimpanan cloud belum tersedia.');
     return id;
   }
 
   void _checkSession(String owner) {
-    if (_userId() != owner) throw StateError('Akun telah berubah.');
+    if (_userId() != owner) throw StateError('Sesi penyimpanan cloud telah berubah.');
   }
 
   @override
@@ -42,8 +63,8 @@ class SupabaseHistoryRepository implements HistoryRepository {
         confidence > 1) {
       throw ArgumentError('Hanya prediksi nyata dengan confidence minimal 75%.');
     }
-    final owner = _userId();
     final bytes = await _png(photo);
+    final owner = await _ensureOwner();
     _checkSession(owner);
     final random = Random.secure();
     final token = List.generate(
@@ -86,7 +107,10 @@ class SupabaseHistoryRepository implements HistoryRepository {
 
   @override
   Future<List<HistoryEntry>> list({ConditionLabel? label}) async {
-    final owner = _userId();
+    final pending = _sessionCreation;
+    if (pending != null) await pending;
+    final owner = _client.auth.currentSession?.user.id;
+    if (owner == null) return [];
     final entries = <HistoryEntry>[];
     for (var offset = 0; ; offset += _pageSize) {
       _checkSession(owner);
@@ -135,7 +159,8 @@ class SupabaseHistoryRepository implements HistoryRepository {
 
   @override
   Future<void> delete(int id) async {
-    final owner = _userId();
+    final owner = _client.auth.currentSession?.user.id;
+    if (owner == null) return;
     final path = await _photoPath(id, owner);
     if (path == null) return;
     // Remove through Storage API, never SQL on storage.objects.
