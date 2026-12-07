@@ -14,11 +14,27 @@ import 'features/scan/presentation/scan_page.dart';
 import 'features/settings/domain/settings_repository.dart';
 import 'features/settings/presentation/settings_cubit.dart';
 import 'features/settings/presentation/settings_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
 import 'injection.dart';
 import 'presentation/padi_style.dart';
 
-void main() {
-  configureDependencies();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  if (url.isEmpty && key.isEmpty) {
+    configureDependencies();
+    runApp(const PadiSehatApp());
+    return;
+  }
+  if (url.isEmpty || key.isEmpty || !url.startsWith('https://') ||
+      key.startsWith('sb_secret_')) {
+    throw StateError('Gunakan URL HTTPS dan publishable key Supabase.');
+  }
+  await sb.Supabase.initialize(url: url, publishableKey: key);
+  final client = sb.Supabase.instance.client;
+  configureDependencies(cloudClient: client);
   runApp(const PadiSehatApp());
 }
 

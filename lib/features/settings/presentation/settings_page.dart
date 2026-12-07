@@ -88,8 +88,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 : null,
                           ),
                           const Text(
-                            'Hasil di bawah ambang ini menampilkan saran '
-                            'untuk mengambil foto ulang.',
+                            'Prediksi nyata di bawah ambang efektif (minimal 75%) '
+                            'ditolak. Mode simulasi hanya untuk pengujian.',
                           ),
                         ],
                       ),
