@@ -181,9 +181,16 @@ class ScanBloc extends Bloc<ScanEvent, ScanState> {
         ScanState(
           ScanStatus.failure,
           photo: photo,
-          errorMessage: error is UnsuitableRicePhoto
-              ? 'Foto belum bisa dianalisis. Pilih foto daun padi yang terlihat jelas.'
-              : 'Analisis gagal. Silakan coba lagi.',
+          errorMessage: switch (error) {
+            UnsupportedPrediction(:final modelClass, :final confidence) =>
+              'Model memprediksi kondisi di luar cakupan aplikasi: '
+              '${modelClass.replaceAll('_', ' ')} '
+              '(${(confidence * 100).toStringAsFixed(1)}%). '
+              'Diagnosis belum didukung dan foto tidak disimpan.',
+            UnsuitableRicePhoto() =>
+              'Foto belum bisa dianalisis. Pilih foto daun padi yang terlihat jelas.',
+            _ => 'Analisis gagal. Silakan coba lagi.',
+          },
         ),
       );
     }

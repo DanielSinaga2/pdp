@@ -7,9 +7,8 @@ import '../domain/prediction_repository.dart';
 ///
 /// Model Paddy Doctor memiliki 10 kelas; hanya yang tercantum di sini yang
 /// dikenal aplikasi. Kelas lain (mis. `hispa`, `dead_heart`) dianggap di luar
-/// cakupan: probabilitasnya tidak dihitung ke label mana pun sehingga
-/// keyakinan label yang dipilih ikut turun, dan halaman hasil menampilkan
-/// peringatan "kurang meyakinkan" bila di bawah ambang pengaturan.
+/// cakupan. Jika kelas tersebut mengungguli atau menyamai kandidat yang
+/// didukung, prediksi ditolak, bukan dialihkan ke penyakit lain.
 const Map<String, ConditionLabel> kModelClassToLabel = {
   'bacterial_leaf_blight': ConditionLabel.bacterialLeafBlight,
   'blast': ConditionLabel.blast,
@@ -69,6 +68,20 @@ ScanPrediction pickPrediction(
   }
 
   final best = perLabel.entries.reduce((a, b) => b.value > a.value ? b : a);
+  int? unsupportedIndex;
+  for (var i = 0; i < classes.length; i++) {
+    if (kModelClassToLabel.containsKey(classes[i])) continue;
+    if (unsupportedIndex == null ||
+        probabilities[i] > probabilities[unsupportedIndex]) {
+      unsupportedIndex = i;
+    }
+  }
+  if (unsupportedIndex != null &&
+      probabilities[unsupportedIndex] >= best.value) {
+    throw UnsupportedPrediction(
+      classes[unsupportedIndex], probabilities[unsupportedIndex],
+    );
+  }
   return ScanPrediction(
     label: best.key,
     confidence: best.value.clamp(0.0, 1.0).toDouble(),

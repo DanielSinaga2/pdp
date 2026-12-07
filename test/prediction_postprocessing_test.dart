@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdp/features/knowledge/domain/condition_label.dart';
 import 'package:pdp/features/scan/data/prediction_postprocessing.dart';
+import 'package:pdp/features/scan/domain/prediction_repository.dart';
 
 void main() {
   group('toProbabilities', () {
@@ -62,19 +63,19 @@ void main() {
       expect(prediction.label, ConditionLabel.healthy);
     });
 
-    test('kelas di luar cakupan menurunkan keyakinan, bukan dibuang', () {
-      // model yakin "hispa" (tidak dikenal aplikasi): label terbaik yang dikenal
-      // hanya mendapat 0.25 sehingga halaman hasil akan memberi peringatan.
-      final prediction = pickPrediction(classes, [
-        0.05,
-        0.25,
-        0.05,
-        0.6,
-        0.03,
-        0.02,
-      ]);
+    test('menolak kelas tak didukung yang lebih unggul', () {
+      expect(
+        () => pickPrediction(classes, [0.05, 0.25, 0.05, 0.6, 0.03, 0.02]),
+        throwsA(isA<UnsupportedPrediction>()
+          .having((e) => e.modelClass, 'modelClass', 'hispa')
+          .having((e) => e.confidence, 'confidence', 0.6)),
+      );
+    });
+
+    test('kelas tak didukung yang lebih rendah tidak mengubah skor', () {
+      final prediction = pickPrediction(classes, [0.02, 0.6, 0.03, 0.3, 0.03, 0.02]);
       expect(prediction.label, ConditionLabel.blast);
-      expect(prediction.confidence, closeTo(0.25, 1e-9));
+      expect(prediction.confidence, closeTo(0.6, 1e-9));
     });
 
     test('menjumlahkan kelas yang dipetakan ke label yang sama', () {

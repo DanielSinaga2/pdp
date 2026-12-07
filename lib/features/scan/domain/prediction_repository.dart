@@ -2,6 +2,16 @@ import 'dart:typed_data';
 
 import '../../knowledge/domain/condition_label.dart';
 
+/// The most likely model class is not supported by the diagnosis rules.
+class UnsupportedPrediction implements Exception {
+  const UnsupportedPrediction(this.modelClass, this.confidence);
+  final String modelClass;
+  final double confidence;
+
+  @override
+  String toString() => 'UnsupportedPrediction($modelClass, $confidence)';
+}
+
 class ScanPrediction {
   const ScanPrediction({
     required this.label,

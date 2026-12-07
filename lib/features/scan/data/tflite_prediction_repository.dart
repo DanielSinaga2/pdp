@@ -120,7 +120,16 @@ class TflitePredictionRepository implements PredictionRepository {
         );
       }
       final raw = await backend.run(input, spec);
-      return pickPrediction(spec.classes, toProbabilities(raw));
+      final probabilities = toProbabilities(raw);
+      if (spec.classes.length == probabilities.length) {
+        final ranked = List.generate(probabilities.length, (i) => i)
+          ..sort((a, b) => probabilities[b].compareTo(probabilities[a]));
+        final scores = ranked.map((i) =>
+          '${spec.classes[i]}=${(probabilities[i] * 100).toStringAsFixed(2)}%',
+        ).join(', ');
+        _log?.call('PADDY_CNN_SCORES: $scores');
+      }
+      return pickPrediction(spec.classes, probabilities);
     } on Exception catch (error) {
       _log?.call('Prediksi gagal: $error');
       rethrow;

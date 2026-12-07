@@ -102,6 +102,16 @@ void main() {
       expect(backend.lastInput!.length, 32 * 32 * 3);
     });
 
+    test('mencatat skor seluruh kelas untuk diagnosis model', () async {
+      final logs = <String>[];
+      final backend = _FakeBackend([0.9, 0.05, 0.02, 0.02, 0.01]);
+      await _repository(backend, log: logs.add).predict(photo);
+      final line = logs.singleWhere((s) => s.startsWith('PADDY_CNN_SCORES:'));
+      expect(line, contains('blast=90.00%'));
+      expect(line, contains('hispa=2.00%'));
+      expect(line, contains('tungro=1.00%'));
+    });
+
     test('memuat model sekali untuk beberapa prediksi', () async {
       final backend = _FakeBackend([0.9, 0.05, 0.02, 0.02, 0.01]);
       var loads = 0;
