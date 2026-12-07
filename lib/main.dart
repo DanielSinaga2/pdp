@@ -65,7 +65,7 @@ class PadiSehatApp extends StatelessWidget {
               LandingPage.homeRoute: (_) => const LandingPage(),
               LandingPage.scanRoute: (_) =>
                   BlocSelector<SettingsCubit, SettingsState, int>(
-                    selector: (state) => state.settings.confidencePercent,
+                    selector: (state) => state.settings.effectiveConfidencePercent,
                     builder: (_, confidencePercent) => ScanPage(
                       details: getIt<DiseaseDetailRepository>(),
                       history: getIt<HistoryRepository>(),
@@ -81,7 +81,7 @@ class PadiSehatApp extends StatelessWidget {
               LandingPage.historyRoute: (_) => BlocProvider(
                 create: (_) => HistoryCubit(getIt<HistoryRepository>())..load(),
                 child: BlocSelector<SettingsCubit, SettingsState, int>(
-                  selector: (state) => state.settings.confidencePercent,
+                  selector: (state) => state.settings.effectiveConfidencePercent,
                   builder: (_, confidencePercent) => HistoryPage(
                     details: getIt<DiseaseDetailRepository>(),
                     repository: getIt<HistoryRepository>(),

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../knowledge/domain/condition_label.dart';
+import '../../settings/domain/settings_repository.dart';
 import '../domain/history_repository.dart';
 
 /// Cloud implementation. The local repository remains available in local mode.
@@ -59,9 +60,10 @@ class SupabaseHistoryRepository implements HistoryRepository {
   }) async {
     if (isSimulated ||
         !confidence.isFinite ||
-        confidence < 0.75 ||
+        confidence < AppSettings.minimumConfidencePercent / 100 ||
         confidence > 1) {
-      throw ArgumentError('Hanya prediksi nyata dengan confidence minimal 75%.');
+      throw ArgumentError('Hanya prediksi nyata dengan confidence minimal '
+          '${AppSettings.minimumConfidencePercent}%.');
     }
     final bytes = await _png(photo);
     final owner = await _ensureOwner();

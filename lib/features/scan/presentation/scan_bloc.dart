@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -132,17 +131,29 @@ class ScanBloc extends Bloc<ScanEvent, ScanState> {
     emit(ScanState(ScanStatus.analyzing, photo: photo));
     try {
       final prediction = await _scanPhoto(photo);
-      final threshold = math.max(
-        AppSettings.defaultConfidencePercent, event.confidencePercent,
-      ) / 100;
+      final thresholdPercent = AppSettings.effectiveThreshold(
+        event.confidencePercent,
+      );
+      final threshold = thresholdPercent / 100;
       if (!prediction.confidence.isFinite ||
           prediction.confidence < 0 ||
-          prediction.confidence > 1 ||
-          (!prediction.isSimulated && prediction.confidence < threshold)) {
+          prediction.confidence > 1) {
         emit(ScanState(
           ScanStatus.failure,
           photo: photo,
-          errorMessage: 'Hasil belum meyakinkan. Pilih foto daun padi yang jelas.',
+          errorMessage: 'Keluaran model tidak valid. Silakan coba lagi.',
+        ));
+        return;
+      }
+      if (!prediction.isSimulated && prediction.confidence < threshold) {
+        final score = (prediction.confidence * 100).toStringAsFixed(1)
+            .replaceFirst('.', ',');
+        emit(ScanState(
+          ScanStatus.failure,
+          photo: photo,
+          errorMessage: 'Hasil belum meyakinkan: confidence $score%, '
+              'ambang $thresholdPercent%. Foto tidak disimpan. '
+              'Coba foto lebih dekat atau evaluasi ambang di Pengaturan.',
         ));
         return;
       }

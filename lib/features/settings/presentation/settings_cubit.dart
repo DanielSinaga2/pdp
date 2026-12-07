@@ -38,7 +38,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> setConfidencePercent(int value) async {
     final current = state.settings;
-    if (value == current.confidencePercent || value < 0 || value > 100) {
+    if (value == current.confidencePercent ||
+        value < AppSettings.minimumConfidencePercent || value > 100) {
       return;
     }
     await _save(AppSettings(confidencePercent: value, theme: current.theme));

@@ -22,7 +22,7 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (context, state) {
         final cubit = context.read<SettingsCubit>();
         final theme = Theme.of(context);
-        final percent = _draftPercent ?? state.settings.confidencePercent;
+        final percent = _draftPercent ?? state.settings.effectiveConfidencePercent;
 
         return Scaffold(
           bottomNavigationBar: const AppNavigation(
@@ -70,8 +70,9 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                           Slider(
                             value: percent.toDouble(),
+                            min: AppSettings.minimumConfidencePercent.toDouble(),
                             max: 100,
-                            divisions: 100,
+                            divisions: 50,
                             label: '$percent%',
                             semanticFormatterCallback: (value) =>
                                 '${value.round()}%',
@@ -88,8 +89,9 @@ class _SettingsPageState extends State<SettingsPage> {
                                 : null,
                           ),
                           const Text(
-                            'Prediksi nyata di bawah ambang efektif (minimal 75%) '
-                            'ditolak. Mode simulasi hanya untuk pengujian.',
+                            'Ambang awal 75%; dapat diuji antara 50–100%. '
+                            'Ambang lebih rendah meningkatkan risiko salah diagnosis. '
+                            'Prediksi di bawah ambang tidak disimpan.',
                           ),
                         ],
                       ),
