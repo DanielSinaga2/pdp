@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' as platform;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'features/history/domain/history_repository.dart';
 import 'features/history/presentation/history_cubit.dart';
@@ -17,7 +18,16 @@ import 'features/settings/presentation/settings_page.dart';
 import 'injection.dart';
 import 'presentation/padi_style.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+
+  if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
+    await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
+  }
+
   configureDependencies();
   runApp(const PadiSehatApp());
 }
