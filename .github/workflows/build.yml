@@ -83,6 +83,7 @@ jobs:
 
       - name: Verify Android signing
         run: |
+          sha256sum android/app/padisehat-release.jks
           cat > "$RUNNER_TEMP/VerifySigning.java" <<'JAVA'
           import java.io.*;
           import java.security.*;
