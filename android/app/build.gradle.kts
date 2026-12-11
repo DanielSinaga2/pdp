@@ -35,6 +35,7 @@ android {
 
     signingConfigs {
         create("release") {
+            storeType = "JKS"
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
             storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }

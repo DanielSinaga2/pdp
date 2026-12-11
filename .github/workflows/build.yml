@@ -80,6 +80,69 @@ jobs:
           )
           PY
 
+
+      - name: Verify Android signing
+        run: |
+          cat > "$RUNNER_TEMP/VerifySigning.java" <<'JAVA'
+          import java.io.*;
+          import java.security.*;
+          import java.util.*;
+
+          class VerifySigning {
+              public static void main(String[] args) throws Exception {
+                  Properties p = new Properties();
+
+                  try (var in = new FileInputStream("android/key.properties")) {
+                      p.load(in);
+                  }
+
+                  KeyStore ks = KeyStore.getInstance("JKS");
+
+                  try (var in = new FileInputStream(
+                          "android/app/padisehat-release.jks")) {
+                      ks.load(in, p.getProperty("storePassword").toCharArray());
+                  } catch (Exception e) {
+                      throw new Exception("INVALID KEYSTORE OR STORE PASSWORD");
+                  }
+
+                  System.out.println("Keystore password: OK");
+
+                  String alias = p.getProperty("keyAlias");
+
+                  if (!ks.isKeyEntry(alias)) {
+                      throw new Exception("INVALID KEY ALIAS");
+                  }
+
+                  System.out.println("Key alias: OK");
+
+                  try {
+                      if (!(ks.getKey(alias, p.getProperty("keyPassword").toCharArray())
+                              instanceof PrivateKey)) {
+                          throw new Exception();
+                      }
+                  } catch (Exception e) {
+                      throw new Exception("INVALID PRIVATE KEY PASSWORD");
+                  }
+
+                  System.out.println("Private key password: OK");
+
+                  String fingerprint = HexFormat.of().withUpperCase().formatHex(
+                      MessageDigest.getInstance("SHA-256")
+                          .digest(ks.getCertificate(alias).getEncoded())
+                  );
+
+                  if (!fingerprint.equals(
+                      "5B1FF6A077E7DC2B8ED1C218E45997BE37D22E2B7F131F1FFADD27A4927CA11A")) {
+                      throw new Exception("KEYSTORE CERTIFICATE DOES NOT MATCH");
+                  }
+
+                  System.out.println("Certificate fingerprint: OK");
+                  System.out.println("ANDROID SIGNING VERIFIED");
+              }
+          }
+          JAVA
+          java "$RUNNER_TEMP/VerifySigning.java"
+
       - name: Build release APK
         run: flutter build apk --release
 
