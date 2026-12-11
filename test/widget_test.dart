@@ -114,8 +114,8 @@ void main() {
         expect(detail.cause, isNotEmpty);
         expect(detail.management, isNotNull);
         expect(detail.management, isNotEmpty);
-        expect(detail.management, contains('Pemupukan:'));
-        expect(detail.management, contains('uji tanah'));
+        expect(detail.analysisManagement, contains('Pemupukan:'));
+        expect(detail.analysisManagement, contains('uji tanah'));
       }
     },
   );
@@ -474,10 +474,13 @@ Future<void> _openScan(
   HistoryRepository? history,
   WidgetBuilder? cameraPage,
   int confidencePercent = AppSettings.defaultConfidencePercent,
-}) {
+}) async {
+  await tester.binding.setSurfaceSize(const Size(800, 1200));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
   final repository = history ?? _History();
   const details = LocalDiseaseDetailRepository();
-  return tester.pumpWidget(
+  await tester.pumpWidget(
     MaterialApp(
       home: BlocProvider.value(
         value: bloc,
