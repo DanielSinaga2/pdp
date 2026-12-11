@@ -61,7 +61,7 @@ class ScanPage extends StatelessWidget {
           bottomNavigationBar: const AppNavigation(
             current: AppDestination.scan,
           ),
-          appBar: AppBar(title: const Text('PadiSehat')),
+          appBar: AppBar(title: const Text('PadiSehat v1.0.2')),
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
